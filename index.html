@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Desktop vs Notebook — Comparativo de Custo-Benefício</title>
+  <meta name="description" content="Comparativo interativo de custo-benefício entre um notebook gamer e um desktop DDR4, em dois cenários de orçamento." />
+  <meta property="og:title" content="Desktop ou notebook?" />
+  <meta property="og:description" content="Comparativo interativo de custo-benefício: preço, GPU, tela, periféricos e upgrade em dois cenários." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#E2DED6" />
+
+  <!-- Fonte: Archivo variável (eixos de largura e peso) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Archivo', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            // Tokens: concreto, off-white creme e alumínio, com etiqueta de preço
+            concreto: { DEFAULT: '#E2DED6', escuro: '#33322E' }, // fundo da página e rodapé
+            creme: '#F7F4EE',      // superfícies off-white
+            aluminio: '#E4E7EB',   // bandejas, trilhos e destaques metálicos
+            linha: '#D6D1C7',      // divisões
+            grafite: '#1B1F24',    // texto principal
+            chumbo: '#57585A',     // texto secundário
+            cobalto: { DEFAULT: '#2B55C9', claro: '#E4EAFA', escuro: '#1E3F9C' }, // notebook
+            pcb: { DEFAULT: '#12784D', claro: '#DCEFE5', escuro: '#0B5737' },     // desktop
+            etiqueta: '#F4C430',   // preço e diferença
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- React & ReactDOM via CDN -->
+  <script crossorigin src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
+
+  <!-- Three.js via CDN para Cena 3D Interativa -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Babel Standalone para transpilar JSX no navegador -->
+  <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    :root { color-scheme: light; }
+
+    body {
+      background-color: #E2DED6;
+      /* Textura de concreto gerada em SVG (sem imagem externa) */
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .30 0 0 0 0 .27 .22 0 0 0 -.06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      color: #1B1F24;
+      font-family: 'Archivo', system-ui, -apple-system, sans-serif;
+      font-stretch: 100%;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* Larguras do Archivo: expandida para títulos e preços, condensada para rótulos densos */
+    .largo { font-stretch: 122%; }
+    .semi-largo { font-stretch: 110%; }
+    .estreito { font-stretch: 82%; }
+    .num { font-variant-numeric: tabular-nums lining-nums; }
+
+    /* Movimento que responde à ação: marcadores da régua deslizam ao trocar de cenário */
+    .desliza {
+      transition: left 650ms cubic-bezier(0.22, 0.9, 0.24, 1), width 650ms cubic-bezier(0.22, 0.9, 0.24, 1), transform 650ms cubic-bezier(0.22, 0.9, 0.24, 1);
+    }
+    .barra {
+      transition: width 550ms cubic-bezier(0.22, 0.9, 0.24, 1);
+    }
+
+    @keyframes troca {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .troca { animation: troca 260ms ease-out both; }
+
+    /* Momento único de entrada: a régua de preço se desenha */
+    @keyframes desenha {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    .desenha { transform-origin: left center; animation: desenha 900ms cubic-bezier(0.22, 0.9, 0.24, 1) 120ms both; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .desliza, .barra { transition: none; }
+      .troca, .desenha { animation: none; }
+    }
+
+    /* Foco visível e consistente */
+    :focus-visible {
+      outline: 2px solid #1B1F24;
+      outline-offset: 3px;
+      border-radius: 8px;
+    }
+
+    ::selection { background: #F4C430; color: #1B1F24; }
+
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #E2DED6; }
+    ::-webkit-scrollbar-thumb { background: #BDB8AE; border-radius: 6px; border: 2px solid #E2DED6; }
+    ::-webkit-scrollbar-thumb:hover { background: #A39D92; }
+
+    .canvas-grab { cursor: grab; touch-action: pan-y; }
+    .canvas-grab:active { cursor: grabbing; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useMemo } = React;
+
+    const PREFERS_REDUCED_MOTION =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // --- DADOS EXATOS DO COMPARATIVO ---
+    const SCENARIOS = {
+      1: {
+        id: 1,
+        label: 'Cenário 1: Mais barato',
+        badge: 'Entrada DDR4',
+        description: 'Comparando o Notebook LOQ (sozinho ou com kit de mesa completo) contra o Desktop Ryzen 5 5600 + RTX 5060.',
+        hasSubToggle: true,
+        notebookOptions: {
+          aio: {
+            title: 'Notebook LOQ (All-in-One)',
+            subtitle: 'Lenovo LOQ / Asus V16 / Acer Nitro V15 (DDR4)',
+            price: 5611,
+            priceFormatted: 'R$ 5.611',
+            gpu: 'RTX 4050 Laptop (TGP limitado)',
+            vram: '6 GB GDDR6',
+            vramNum: 6,
+            screen: '15,6" FHD 144Hz (embutida)',
+            peripherals: 'Teclado embutido (sem mouse)',
+            thermals: 'Throttling sob carga contínua',
+            upgrade: 'Limitado (só RAM/SSD; GPU/CPU soldadas)',
+            fps: 120,
+            score: 6.5,
+            radar: [68, 72, 48, 35, 58], // GPU, Custo-Benefício, Térmica, Upgrade, Ergonomia/Tela
+            winners: {
+              price: true,
+              gpu: false,
+              vram: false,
+              screen: false,
+              peripherals: false,
+              thermals: false,
+              upgrade: false,
+            },
+            callout: {
+              title: 'Economia inicial vs. Experiência de mesa',
+              text: 'Custa R$ 1.639 a menos que o desktop, mas você joga e programa em uma tela pequena de 15,6" com teclado embutido e GPU de 6 GB.'
+            }
+          },
+          peripherals: {
+            title: 'Notebook LOQ + Periféricos',
+            subtitle: 'LOQ (R$ 5.611) + Monitor 24" + Teclado + Mouse',
+            price: 6661,
+            priceFormatted: 'R$ 6.661',
+            gpu: 'RTX 4050 Laptop (TGP limitado)',
+            vram: '6 GB GDDR6',
+            vramNum: 6,
+            screen: '15,6" 144Hz + Monitor 24" externo',
+            peripherals: 'Teclado + Mouse externos (+R$ 1.050)',
+            thermals: 'Throttling sob carga contínua',
+            upgrade: 'Limitado (só RAM/SSD; GPU/CPU soldadas)',
+            fps: 120,
+            score: 6.5,
+            radar: [68, 65, 48, 35, 82],
+            winners: {
+              price: true,
+              gpu: false,
+              vram: false,
+              screen: false,
+              peripherals: false,
+              thermals: false,
+              upgrade: false,
+            },
+            callout: {
+              title: 'Diferença real: apenas +R$ 589 (+8,8%)',
+              text: 'Ao equipar o notebook para ter o mesmo conforto de mesa, ele custa R$ 6.661. Por apenas R$ 589 a mais (+8,8%), o desktop entrega RTX 5060 8 GB, 165Hz e upgrade total.'
+            }
+          }
+        },
+        desktop: {
+          title: 'Desktop Completo (DDR4)',
+          subtitle: 'Ryzen 5 5600 + B550M + 16GB DDR4 + RTX 5060',
+          price: 7250,
+          priceFormatted: 'R$ 7.250',
+          gpu: 'RTX 5060 Desktop (Full Power)',
+          vram: '8 GB GDDR7',
+          vramNum: 8,
+          screen: 'Monitor 24" IPS 165Hz',
+          peripherals: 'Teclado mecânico + Mouse gamer',
+          thermals: 'Sem throttling (fluxo de ar dedicado)',
+          upgrade: 'Total (CPU, GPU, RAM, fonte e gabinete)',
+          fps: 160,
+          score: 8.5,
+          radar: [94, 88, 95, 96, 90],
+          winners: {
+            price: false,
+            gpu: true,
+            vram: true,
+            screen: true,
+            peripherals: true,
+            thermals: true,
+            upgrade: true,
+          }
+        }
+      },
+      2: {
+        id: 2,
+        label: 'Cenário 2: Mesmo orçamento (~R$ 7.750)',
+        badge: 'Teto ~R$ 7.750',
+        description: 'Com o mesmo teto financeiro (~R$ 7.750), veja o salto de tela 2K, GPU e periféricos que o desktop entrega.',
+        hasSubToggle: false,
+        notebookOptions: {
+          default: {
+            title: 'Setup Notebook (~R$ 7.350)',
+            subtitle: 'LOQ R$ 6.099,99 + Mon. 24" R$ 900 + Tecl. R$ 200 + Mouse R$ 150',
+            price: 7349.99,
+            priceFormatted: 'R$ 7.349,99',
+            gpu: 'RTX 4050 Laptop (TGP limitado)',
+            vram: '6 GB GDDR6',
+            vramNum: 6,
+            screen: 'Monitor 24" FHD (R$ 900) + tela 15,6"',
+            peripherals: 'Teclado (R$ 200) + Mouse com fio (R$ 150)',
+            thermals: 'Throttling sob carga contínua',
+            upgrade: 'Limitado (preso à RTX 4050 6 GB)',
+            fps: 120,
+            score: 6.5,
+            radar: [68, 62, 48, 35, 80],
+            winners: {
+              price: true,
+              gpu: false,
+              vram: false,
+              screen: false,
+              peripherals: false,
+              thermals: false,
+              upgrade: false,
+            },
+            callout: {
+              title: 'Sobra R$ 400 no bolso, mas perde em todo o hardware',
+              text: 'No teto de ~R$ 7.750, o notebook deixa R$ 400 de troco (R$ 7.349,99 vs R$ 7.699,99), porém entrega GPU inferior de 6 GB, monitor menor Full HD e mouse com fio.'
+            }
+          }
+        },
+        desktop: {
+          title: 'Setup Desktop 2K (~R$ 7.700)',
+          subtitle: 'Host R$ 6.199,99 + Mon. 27" 2K R$ 1.100 + Tecl. R$ 200 + G305 R$ 200',
+          price: 7699.99,
+          priceFormatted: 'R$ 7.699,99',
+          gpu: 'RTX 5060 Desktop (Full Power)',
+          vram: '8 GB GDDR7',
+          vramNum: 8,
+          screen: 'Monitor 27" 2K QHD (R$ 1.100)',
+          peripherals: 'Teclado R$ 200 + Mouse sem fio G305 (R$ 200)',
+          thermals: 'Sem throttling (silencioso e frio)',
+          upgrade: 'Total (plataforma AM4 modular)',
+          fps: 160,
+          score: 8.5,
+          radar: [95, 92, 95, 96, 96],
+          winners: {
+            price: false,
+            gpu: true,
+            vram: true,
+            screen: true,
+            peripherals: true,
+            thermals: true,
+            upgrade: true,
+          }
+        }
+      }
+    };
+
+    // --- ÍCONES SVG INLINE ---
+    const IconTrophy = ({ className = 'w-3.5 h-3.5' }) => (
+      <svg className={`${className} shrink-0`} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2a1 1 0 0 1 1 1v1h4a1 1 0 0 1 1 1v2a5 5 0 0 1-4 4.9V14h2a1 1 0 0 1 1 1v2h1a1 1 0 1 1 0 2H6a1 1 0 1 1 0-2h1v-2a1 1 0 0 1 1-1h2v-2.1A5 5 0 0 1 6 7V5a1 1 0 0 1 1-1h4V3a1 1 0 0 1 1-1Zm-4 4v1a3 3 0 0 0 3 3V6H8Zm8 0h-3v4a3 3 0 0 0 3-3V6Z" />
+      </svg>
+    );
+
+    const IconCheck = ({ className = 'w-4 h-4' }) => (
+      <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <polyline points="20 6 9 17 4 12" />
+      </svg>
+    );
+
+    const IconCopy = () => (
+      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+      </svg>
+    );
+
+    const IconShare = () => (
+      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="18" cy="5" r="3" />
+        <circle cx="6" cy="12" r="3" />
+        <circle cx="18" cy="19" r="3" />
+        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+      </svg>
+    );
+
+    const IconCube = () => (
+      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+        <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+        <line x1="12" y1="22.08" x2="12" y2="12" />
+      </svg>
+    );
+
+    // Glifos próprios para identificar cada lado sem depender de emoji
+    const NotebookGlyph = ({ className = 'w-5 h-5' }) => (
+      <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="4" y="5" width="16" height="10.5" rx="1.5" />
+        <path d="M2 18.5h20" />
+        <path d="M9.5 18.5l.6-1.2h3.8l.6 1.2" />
+      </svg>
+    );
+
+    const DesktopGlyph = ({ className = 'w-5 h-5' }) => (
+      <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="2" y="4" width="13" height="9.5" rx="1.2" />
+        <path d="M8.5 13.5v3.5M5.5 17h6" />
+        <rect x="17" y="3" width="5" height="15" rx="1" />
+        <circle cx="19.5" cy="7" r="1" />
+        <circle cx="19.5" cy="11" r="1" />
+      </svg>
+    );
+
+    // --- COMPARTILHAMENTO ---
+    // Endereço público (GitHub Pages). Usado quando a página está aberta dentro de um
+    // visualizador (app, iframe ou arquivo local), onde o endereço atual não serve para compartilhar.
+    const PUBLIC_URL = 'https://rubensparaiso.github.io/desktop-vs-notebook/';
+
+    const isEmbedded = () => {
+      try { return window.self !== window.top; } catch (e) { return true; }
+    };
+
+    const prefersNativeShare = () =>
+      typeof navigator !== 'undefined' &&
+      typeof navigator.share === 'function' &&
+      window.matchMedia &&
+      window.matchMedia('(pointer: coarse)').matches;
+
+    function buildShareUrl(scenarioId, nbSubMode) {
+      const params = new URLSearchParams();
+      params.set('cenario', String(scenarioId));
+      if (scenarioId === 1) params.set('modo', nbSubMode);
+      let base = PUBLIC_URL;
+      try {
+        const loc = window.location;
+        if (/^https?:$/.test(loc.protocol) && !isEmbedded()) base = loc.origin + loc.pathname;
+      } catch (e) {
+        // mantém o endereço público
+      }
+      return `${base}?${params.toString()}`;
+    }
+
+    // Tenta a API moderna e, se o app bloquear, o método antigo com um campo invisível
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) {
+        // segue para o plano B
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // Painel de reserva: quando nada funciona, mostra o texto pronto para copiar à mão
+    function ManualCopyPanel({ kind, text, onClose }) {
+      const fieldRef = useRef(null);
+      useEffect(() => {
+        if (fieldRef.current) {
+          fieldRef.current.focus();
+          fieldRef.current.select();
+        }
+      }, [text]);
+      const isLink = kind === 'link';
+      return (
+        <div className="troca mt-5 rounded-[12px] bg-creme text-grafite p-4 sm:p-5" role="status">
+          <div className="flex items-start justify-between gap-4">
+            <p className="text-sm leading-snug">
+              <strong className="font-semibold">O app em que a página está aberta bloqueou a cópia automática.</strong>{' '}
+              {isLink ? 'Toque e segure o link abaixo para copiar.' : 'Toque e segure o texto abaixo para copiar.'}
+            </p>
+            <button onClick={onClose} className="shrink-0 text-sm font-semibold underline underline-offset-2">
+              Fechar
+            </button>
+          </div>
+          {isLink ? (
+            <input
+              ref={fieldRef}
+              readOnly
+              value={text}
+              onFocus={(e) => e.target.select()}
+              className="mt-3 w-full rounded-[8px] border border-linha bg-white px-3 py-2.5 text-sm num"
+            />
+          ) : (
+            <textarea
+              ref={fieldRef}
+              readOnly
+              rows={7}
+              value={text}
+              onFocus={(e) => e.target.select()}
+              className="mt-3 w-full rounded-[8px] border border-linha bg-white px-3 py-2.5 text-[13px] leading-relaxed"
+            />
+          )}
+          {isLink && (
+            <a
+              href={text}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex text-sm font-semibold text-cobalto-escuro underline underline-offset-2"
+            >
+              Abrir o link numa nova aba
+            </a>
+          )}
+        </div>
+      );
+    }
+
+    // Diferença exibida em destaque (mesmo texto do original)
+    const getDiffLabel = (scenarioId, nbSubMode) =>
+      scenarioId === 1
+        ? nbSubMode === 'peripherals'
+          ? '+R$ 589 (+8,8%)'
+          : '+R$ 1.639'
+        : '+R$ 350 (sobra R$ 400)';
+
+    // --- RÉGUA DE PREÇO (HERÓI) ---
+    function PriceRuler({ nb, dt }) {
+      const MIN = 5000;
+      const MAX = 8000;
+      const pos = (v) => Math.max(0, Math.min(100, ((v - MIN) / (MAX - MIN)) * 100));
+      const nbPos = pos(nb.price);
+      const dtPos = pos(dt.price);
+      const bandLeft = Math.min(nbPos, dtPos);
+      const bandWidth = Math.abs(dtPos - nbPos);
+
+      const ticks = [];
+      for (let v = MIN; v <= MAX; v += 250) ticks.push(v);
+
+      // Âncora do rótulo para não vazar das bordas
+      const anchor = (p) => (p < 30 ? 'translateX(-10px)' : p > 70 ? 'translateX(calc(-100% + 10px))' : 'translateX(-50%)');
+      const align = (p) => (p < 30 ? 'text-left' : p > 70 ? 'text-right' : 'text-center');
+
+      return (
+        <div
+          className="relative h-[184px] sm:h-[196px] select-none"
+          role="img"
+          aria-label={`Régua de preço de R$ 5 mil a R$ 8 mil: notebook em ${nb.priceFormatted}, desktop em ${dt.priceFormatted}.`}
+        >
+          {/* Rótulo do notebook (acima) */}
+          <div className="desliza absolute top-0" style={{ left: `${nbPos}%`, transform: anchor(nbPos) }}>
+            <div className={`${align(nbPos)} whitespace-nowrap`}>
+              <div className="flex items-center gap-1.5 text-[13px] font-semibold text-cobalto" style={{ justifyContent: nbPos < 30 ? 'flex-start' : nbPos > 70 ? 'flex-end' : 'center' }}>
+                <NotebookGlyph className="w-4 h-4" /> Notebook
+              </div>
+              <div className="largo num text-2xl sm:text-[28px] font-extrabold tracking-tight text-grafite leading-none mt-1">
+                {nb.priceFormatted}
+              </div>
+            </div>
+          </div>
+          {/* Haste do notebook */}
+          <div className="desliza absolute top-[58px] h-[30px] w-[2px] bg-cobalto -translate-x-1/2" style={{ left: `${nbPos}%` }} />
+
+          {/* Trilho */}
+          <div className="absolute inset-x-0 top-[88px]">
+            <div className="desenha relative h-[2px] bg-grafite/70 rounded-full" />
+            {ticks.map((v) => {
+              const major = v % 1000 === 0;
+              const half = v % 500 === 0;
+              return (
+                <div key={v} className="absolute top-0" style={{ left: `${pos(v)}%` }}>
+                  <div className={`-translate-x-1/2 w-px ${major ? 'h-3 bg-grafite/70' : half ? 'h-2 bg-grafite/45' : 'h-1.5 bg-grafite/25'}`} />
+                  {major && (
+                    <div
+                      className="absolute top-4 estreito num text-[11px] text-chumbo whitespace-nowrap"
+                      style={{ transform: v === MIN ? 'translateX(-2px)' : v === MAX ? 'translateX(calc(-100% + 2px))' : 'translateX(-50%)' }}
+                    >
+                      R$ {v / 1000} mil
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+            {/* Faixa da diferença */}
+            <div
+              className="desliza absolute -top-[5px] h-[12px] bg-etiqueta rounded-[3px]"
+              style={{ left: `${bandLeft}%`, width: `${bandWidth}%` }}
+            />
+            {/* Pontos */}
+            <div className="desliza absolute -top-[7px] w-4 h-4 rounded-full bg-cobalto ring-[3px] ring-creme -translate-x-1/2" style={{ left: `${nbPos}%` }} />
+            <div className="desliza absolute -top-[7px] w-4 h-4 rounded-full bg-pcb ring-[3px] ring-creme -translate-x-1/2" style={{ left: `${dtPos}%` }} />
+          </div>
+
+          {/* Haste do desktop */}
+          <div className="desliza absolute top-[90px] h-[40px] w-[2px] bg-pcb -translate-x-1/2" style={{ left: `${dtPos}%` }} />
+
+          {/* Rótulo do desktop (abaixo) */}
+          <div className="desliza absolute top-[132px]" style={{ left: `${dtPos}%`, transform: anchor(dtPos) }}>
+            <div className={`${align(dtPos)} whitespace-nowrap`}>
+              <div className="largo num text-2xl sm:text-[28px] font-extrabold tracking-tight text-grafite leading-none">
+                {dt.priceFormatted}
+              </div>
+              <div className="flex items-center gap-1.5 text-[13px] font-semibold text-pcb mt-1.5" style={{ justifyContent: dtPos < 30 ? 'flex-start' : dtPos > 70 ? 'flex-end' : 'center' }}>
+                <DesktopGlyph className="w-4 h-4" /> Desktop
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- COMPONENTE 3D INTERATIVO (THREE.JS) ---
+    function Hardware3DShowcase({ scenarioId, nbSubMode }) {
+      const mountRef = useRef(null);
+      const [cameraTarget, setCameraTarget] = useState('both'); // 'both' | 'notebook' | 'desktop'
+      const targetPosRef = useRef({ x: 0, y: 2.3, z: 6.4, lookX: 0 });
+      const userAngleRef = useRef({ theta: 0, phi: 0.34, isDragging: false, prevX: 0, prevY: 0 });
+
+      // Atualiza alvo da câmera quando botões de foco mudam
+      useEffect(() => {
+        userAngleRef.current.theta = 0;
+        userAngleRef.current.phi = 0.32;
+        if (cameraTarget === 'both') {
+          targetPosRef.current = { x: 0, y: 2.3, z: 6.5, lookX: 0 };
+        } else if (cameraTarget === 'notebook') {
+          targetPosRef.current = { x: -2.1, y: 1.9, z: 4.3, lookX: -2.1 };
+        } else if (cameraTarget === 'desktop') {
+          targetPosRef.current = { x: 2.1, y: 2.0, z: 4.3, lookX: 2.1 };
+        }
+      }, [cameraTarget]);
+
+      useEffect(() => {
+        const container = mountRef.current;
+        if (!container || !window.THREE) return;
+
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+
+        // Cores harmonizadas com a paleta: ambiente de concreto claro, bancada de alumínio
+        const BG = 0xddd9d1;
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(BG);
+        scene.fog = new THREE.FogExp2(BG, 0.04);
+
+        const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+        camera.position.set(0, 2.3, 6.5);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        container.innerHTML = '';
+        container.appendChild(renderer.domElement);
+
+        // Iluminação: luz de estúdio neutra + leve preenchimento colorido de cada lado
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.62);
+        scene.add(ambientLight);
+
+        const hemi = new THREE.HemisphereLight(0xfffaf0, 0xb3ada2, 0.4);
+        scene.add(hemi);
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
+        dirLight.position.set(4, 8, 6);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 1024;
+        dirLight.shadow.mapSize.height = 1024;
+        dirLight.shadow.camera.left = -6;
+        dirLight.shadow.camera.right = 6;
+        dirLight.shadow.camera.top = 4;
+        dirLight.shadow.camera.bottom = -4;
+        dirLight.shadow.radius = 4;
+        scene.add(dirLight);
+
+        const blueRim = new THREE.PointLight(0x2b55c9, 0.9, 7);
+        blueRim.position.set(-2.5, 2.2, 1.2);
+        scene.add(blueRim);
+
+        const greenRim = new THREE.PointLight(0x12784d, 0.9, 7);
+        greenRim.position.set(2.5, 2.2, 1.2);
+        scene.add(greenRim);
+
+        // Mesa / Bancada (alumínio escovado)
+        const deskGeo = new THREE.BoxGeometry(9.6, 0.16, 3.6);
+        const deskMat = new THREE.MeshStandardMaterial({ color: 0xc6cbd2, roughness: 0.5, metalness: 0.35 });
+        const desk = new THREE.Mesh(deskGeo, deskMat);
+        desk.position.set(0, -0.08, 0);
+        desk.receiveShadow = true;
+        scene.add(desk);
+
+        // Linha divisória central
+        const dividerGeo = new THREE.BoxGeometry(0.03, 0.015, 3.4);
+        const dividerMat = new THREE.MeshBasicMaterial({ color: 0x9a958c });
+        const divider = new THREE.Mesh(dividerGeo, dividerMat);
+        divider.position.set(0, 0.005, 0);
+        scene.add(divider);
+
+        // Grid sutil no fundo
+        const gridHelper = new THREE.GridHelper(16, 24, 0xc2bcb1, 0xd3cec5);
+        gridHelper.position.y = -0.17;
+        scene.add(gridHelper);
+
+        const darkShell = () => new THREE.MeshStandardMaterial({ color: 0x2a2f36, roughness: 0.42, metalness: 0.55 });
+
+        // --- LADO ESQUERDO: NOTEBOOK SETUP ---
+        const nbGroup = new THREE.Group();
+        nbGroup.position.set(-2.15, 0, 0.1);
+        scene.add(nbGroup);
+
+        // Base do Notebook
+        const nbBase = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.07, 1.0), darkShell());
+        nbBase.position.set(0, 0.035, 0.25);
+        nbBase.castShadow = true;
+        nbGroup.add(nbBase);
+
+        // Teclado embutido
+        const nbKeys = new THREE.Mesh(
+          new THREE.BoxGeometry(1.25, 0.015, 0.45),
+          new THREE.MeshStandardMaterial({ color: 0x1b1f24, roughness: 0.7 })
+        );
+        nbKeys.position.set(0, 0.075, 0.15);
+        nbGroup.add(nbKeys);
+
+        // Tampa / Tela 15.6" do Notebook
+        const nbLidGroup = new THREE.Group();
+        nbLidGroup.position.set(0, 0.07, -0.23);
+        nbLidGroup.rotation.x = -0.24;
+        nbGroup.add(nbLidGroup);
+
+        const nbLid = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.92, 0.04), darkShell());
+        nbLid.position.set(0, 0.46, 0);
+        nbLid.castShadow = true;
+        nbLidGroup.add(nbLid);
+
+        const nbScreen = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.34, 0.80),
+          new THREE.MeshBasicMaterial({ color: 0x2b55c9 })
+        );
+        nbScreen.position.set(0, 0.46, 0.022);
+        nbLidGroup.add(nbScreen);
+
+        // Barra luminosa azul na tampa
+        const nbAccent = new THREE.Mesh(
+          new THREE.BoxGeometry(0.9, 0.025, 0.01),
+          new THREE.MeshBasicMaterial({ color: 0x7c97e8 })
+        );
+        nbAccent.position.set(0, 0.46, -0.022);
+        nbLidGroup.add(nbAccent);
+
+        // Se Cenário 1 (com periféricos) ou Cenário 2: adiciona monitor externo 24", teclado e mouse
+        const hasNbExternal = scenarioId === 2 || (scenarioId === 1 && nbSubMode === 'peripherals');
+        if (hasNbExternal) {
+          // Desloca notebook um pouco para esquerda para caber monitor 24"
+          nbGroup.position.x = -2.65;
+
+          const extGroup = new THREE.Group();
+          extGroup.position.set(-1.35, 0, -0.1);
+          scene.add(extGroup);
+
+          const standMat = new THREE.MeshStandardMaterial({ color: 0x3a4048, roughness: 0.5, metalness: 0.4 });
+
+          const stand = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.55, 0.14), standMat);
+          stand.position.set(0, 0.275, -0.25);
+          stand.castShadow = true;
+          extGroup.add(stand);
+
+          const baseStand = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.03, 0.38), standMat);
+          baseStand.position.set(0, 0.015, -0.2);
+          extGroup.add(baseStand);
+
+          const monFrame = new THREE.Mesh(
+            new THREE.BoxGeometry(1.55, 0.92, 0.06),
+            new THREE.MeshStandardMaterial({ color: 0x1b1f24, roughness: 0.4 })
+          );
+          monFrame.position.set(0, 0.85, -0.2);
+          monFrame.castShadow = true;
+          extGroup.add(monFrame);
+
+          const monScreen = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.45, 0.82),
+            new THREE.MeshBasicMaterial({ color: 0x3c66d6 })
+          );
+          monScreen.position.set(0, 0.85, -0.168);
+          extGroup.add(monScreen);
+
+          // Teclado externo
+          const extKb = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.04, 0.36), darkShell());
+          extKb.position.set(-0.1, 0.02, 0.45);
+          extKb.castShadow = true;
+          extGroup.add(extKb);
+
+          // Mouse com fio
+          const extMouse = new THREE.Mesh(
+            new THREE.BoxGeometry(0.18, 0.05, 0.3),
+            new THREE.MeshStandardMaterial({ color: 0x2b55c9, roughness: 0.4 })
+          );
+          extMouse.position.set(0.62, 0.025, 0.45);
+          extGroup.add(extMouse);
+        }
+
+        // --- LADO DIREITO: DESKTOP SETUP ---
+        const dtGroup = new THREE.Group();
+        dtGroup.position.set(1.95, 0, 0);
+        scene.add(dtGroup);
+
+        // Gabinete Torre ATX/mATX com vidro temperado e fans verdes
+        const towerGroup = new THREE.Group();
+        towerGroup.position.set(1.25, 0, -0.1);
+        dtGroup.add(towerGroup);
+
+        const towerBody = new THREE.Mesh(
+          new THREE.BoxGeometry(0.76, 1.58, 1.48),
+          new THREE.MeshStandardMaterial({ color: 0x23272d, roughness: 0.38, metalness: 0.65 })
+        );
+        towerBody.position.set(0, 0.79, 0);
+        towerBody.castShadow = true;
+        towerGroup.add(towerBody);
+
+        // Painel frontal mesh + 3 Fans RGB Verde (RTX 5060 / Airflow)
+        const fans = [];
+        for (let i = 0; i < 3; i++) {
+          const fanRing = new THREE.Mesh(
+            new THREE.RingGeometry(0.11, 0.17, 24),
+            new THREE.MeshBasicMaterial({ color: 0x2fbf7a, side: THREE.DoubleSide })
+          );
+          fanRing.position.set(0, 0.38 + i * 0.42, 0.745);
+          towerGroup.add(fanRing);
+          fans.push(fanRing);
+        }
+
+        // GPU interna visível pela lateral
+        const gpuBar = new THREE.Mesh(
+          new THREE.BoxGeometry(0.05, 0.14, 0.85),
+          new THREE.MeshBasicMaterial({ color: 0x3fd18a })
+        );
+        gpuBar.position.set(-0.385, 0.68, 0.05);
+        towerGroup.add(gpuBar);
+
+        // Monitor Principal Desktop (24" no Cenário 1, 27" 2K maior no Cenário 2)
+        const is27Inch = scenarioId === 2;
+        const monWidth = is27Inch ? 1.92 : 1.62;
+        const monHeight = is27Inch ? 1.12 : 0.95;
+
+        const dtStand = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.62, 0.16), darkShell());
+        dtStand.position.set(-0.25, 0.31, -0.35);
+        dtStand.castShadow = true;
+        dtGroup.add(dtStand);
+
+        const dtBase = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.03, 0.42), darkShell());
+        dtBase.position.set(-0.25, 0.015, -0.3);
+        dtGroup.add(dtBase);
+
+        const dtMonFrame = new THREE.Mesh(
+          new THREE.BoxGeometry(monWidth, monHeight, 0.06),
+          new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.3 })
+        );
+        dtMonFrame.position.set(-0.25, 0.95, -0.3);
+        dtMonFrame.castShadow = true;
+        dtGroup.add(dtMonFrame);
+
+        const dtMonScreen = new THREE.Mesh(
+          new THREE.PlaneGeometry(monWidth - 0.09, monHeight - 0.09),
+          new THREE.MeshBasicMaterial({ color: 0x12784d })
+        );
+        dtMonScreen.position.set(-0.25, 0.95, -0.268);
+        dtGroup.add(dtMonScreen);
+
+        // Teclado Mecânico Compacto (estilo K617)
+        const dtKb = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.05, 0.35), darkShell());
+        dtKb.position.set(-0.35, 0.025, 0.45);
+        dtKb.castShadow = true;
+        dtGroup.add(dtKb);
+
+        const dtKbGlow = new THREE.Mesh(
+          new THREE.BoxGeometry(0.91, 0.01, 0.31),
+          new THREE.MeshBasicMaterial({ color: 0x2fbf7a })
+        );
+        dtKbGlow.position.set(-0.35, 0.052, 0.45);
+        dtGroup.add(dtKbGlow);
+
+        // Mouse Gamer (G305 sem fio no Cenário 2)
+        const dtMouse = new THREE.Mesh(
+          new THREE.BoxGeometry(0.18, 0.055, 0.31),
+          new THREE.MeshStandardMaterial({ color: is27Inch ? 0xf7f4ee : 0x12784d, roughness: 0.3 })
+        );
+        dtMouse.position.set(0.35, 0.028, 0.45);
+        dtGroup.add(dtMouse);
+
+        // Interação Mouse / Touch para orbitar
+        const domElem = renderer.domElement;
+        const onPointerDown = (e) => {
+          userAngleRef.current.isDragging = true;
+          userAngleRef.current.prevX = e.clientX || (e.touches && e.touches[0].clientX) || 0;
+          userAngleRef.current.prevY = e.clientY || (e.touches && e.touches[0].clientY) || 0;
+        };
+        const onPointerMove = (e) => {
+          if (!userAngleRef.current.isDragging) return;
+          const clientX = e.clientX || (e.touches && e.touches[0].clientX) || 0;
+          const clientY = e.clientY || (e.touches && e.touches[0].clientY) || 0;
+          const dx = clientX - userAngleRef.current.prevX;
+          const dy = clientY - userAngleRef.current.prevY;
+          userAngleRef.current.theta -= dx * 0.008;
+          userAngleRef.current.phi = Math.max(0.1, Math.min(1.1, userAngleRef.current.phi + dy * 0.006));
+          userAngleRef.current.prevX = clientX;
+          userAngleRef.current.prevY = clientY;
+        };
+        const onPointerUp = () => {
+          userAngleRef.current.isDragging = false;
+        };
+
+        domElem.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+        domElem.addEventListener('touchstart', onPointerDown, { passive: true });
+        window.addEventListener('touchmove', onPointerMove, { passive: true });
+        window.addEventListener('touchend', onPointerUp);
+
+        // Resize observer
+        const handleResize = () => {
+          if (!container) return;
+          const w = container.clientWidth;
+          const h = container.clientHeight;
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        };
+        window.addEventListener('resize', handleResize);
+
+        // Loop de animação
+        let animId;
+        const clock = new THREE.Clock();
+        const currentLook = new THREE.Vector3(0, 0.65, 0);
+
+        const animate = () => {
+          animId = requestAnimationFrame(animate);
+          const elapsed = clock.getElapsedTime();
+
+          // Rotação suave dos fans do desktop (desligada com movimento reduzido)
+          if (!PREFERS_REDUCED_MOTION) {
+            fans.forEach((fan, idx) => {
+              fan.rotation.z = elapsed * (3 + idx * 0.3);
+            });
+          }
+
+          // Interpolação suave da câmera + órbita interativa
+          const t = targetPosRef.current;
+          const radius = t.z;
+          const autoSway = userAngleRef.current.isDragging || PREFERS_REDUCED_MOTION ? 0 : Math.sin(elapsed * 0.45) * 0.08;
+          const theta = userAngleRef.current.theta + autoSway;
+          const phi = userAngleRef.current.phi;
+
+          const desiredX = t.lookX + radius * Math.sin(theta) * Math.cos(phi);
+          const desiredY = Math.max(0.6, radius * Math.sin(phi) + 0.5);
+          const desiredZ = radius * Math.cos(theta) * Math.cos(phi);
+
+          camera.position.x += (desiredX - camera.position.x) * 0.08;
+          camera.position.y += (desiredY - camera.position.y) * 0.08;
+          camera.position.z += (desiredZ - camera.position.z) * 0.08;
+
+          currentLook.x += (t.lookX - currentLook.x) * 0.08;
+          camera.lookAt(currentLook);
+
+          renderer.render(scene, camera);
+        };
+        animate();
+
+        return () => {
+          cancelAnimationFrame(animId);
+          domElem.removeEventListener('mousedown', onPointerDown);
+          window.removeEventListener('mousemove', onPointerMove);
+          window.removeEventListener('mouseup', onPointerUp);
+          domElem.removeEventListener('touchstart', onPointerDown);
+          window.removeEventListener('touchmove', onPointerMove);
+          window.removeEventListener('touchend', onPointerUp);
+          window.removeEventListener('resize', handleResize);
+          renderer.dispose();
+        };
+      }, [scenarioId, nbSubMode]);
+
+      const focusBtn = (id, label, activeCls) => (
+        <button
+          onClick={() => setCameraTarget(id)}
+          aria-pressed={cameraTarget === id}
+          className={`px-3 py-2 rounded-[7px] text-[13px] font-semibold transition-colors ${
+            cameraTarget === id ? activeCls : 'text-chumbo hover:text-grafite hover:bg-creme'
+          }`}
+        >
+          {label}
+        </button>
+      );
+
+      return (
+        <section className="bg-creme border border-linha rounded-[14px] overflow-hidden" aria-labelledby="titulo-bancada">
+          <div className="px-5 sm:px-6 py-4 flex flex-wrap items-end justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <span className="mt-1 text-chumbo"><IconCube /></span>
+              <div>
+                <h2 id="titulo-bancada" className="semi-largo text-lg font-bold text-grafite">Bancada interativa 3D</h2>
+                <p className="text-sm text-chumbo mt-0.5">
+                  Quanto espaço e quais periféricos cada setup ocupa na mesa. Arraste para girar.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1 bg-aluminio p-1 rounded-[10px]" role="group" aria-label="Enquadramento da câmera">
+              {focusBtn('both', 'Bancada inteira', 'bg-grafite text-creme')}
+              {focusBtn('notebook', 'Notebook', 'bg-cobalto text-white')}
+              {focusBtn('desktop', 'Desktop', 'bg-pcb text-white')}
+            </div>
+          </div>
+
+          <div className="relative h-72 sm:h-[22rem] w-full bg-[#DDD9D1] border-t border-linha">
+            <div ref={mountRef} className="w-full h-full canvas-grab" aria-label="Cena 3D com os dois setups lado a lado" role="img" />
+
+            {/* Legendas flutuantes nos cantos */}
+            <div className="pointer-events-none absolute bottom-3 left-3 max-w-[46%] flex items-start gap-2 bg-creme/90 backdrop-blur-sm border border-linha px-3 py-2 rounded-[8px] text-xs text-grafite">
+              <span className="mt-[3px] w-2 h-2 rounded-full bg-cobalto shrink-0" />
+              <span>{scenarioId === 2 || nbSubMode === 'peripherals' ? 'LOQ 15,6" + Monitor 24" + Periféricos' : 'LOQ 15,6" All-in-One'}</span>
+            </div>
+            <div className="pointer-events-none absolute bottom-3 right-3 max-w-[46%] flex items-start gap-2 bg-creme/90 backdrop-blur-sm border border-linha px-3 py-2 rounded-[8px] text-xs text-grafite text-right">
+              <span>Torre ATX (3 Fans) + {scenarioId === 2 ? 'Monitor 27" 2K + G305' : 'Monitor 24" 165Hz'}</span>
+              <span className="mt-[3px] w-2 h-2 rounded-full bg-pcb shrink-0" />
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // --- GRÁFICO RADAR SVG INTERATIVO ---
+    function RadarComparisonChart({ nbScores, dtScores }) {
+      const [hoveredAxis, setHoveredAxis] = useState(null);
+
+      const axes = [
+        { label: 'Performance GPU', desc: 'RTX 5060 8GB (Full Power) vs RTX 4050 6GB Laptop' },
+        { label: 'Custo-Benefício', desc: 'Nota geral ponderada pelo que entrega por real investido (8.5 vs 6.5)' },
+        { label: 'Térmica & Silêncio', desc: 'Fluxo de ar dedicado sem throttling vs dissipação compacta' },
+        { label: 'Upgrade Futuro', desc: 'Troca livre de GPU/CPU/RAM no AM4 vs soldado no notebook' },
+        { label: 'Ergonomia & Tela', desc: 'Monitor 24"/27" + mecânico/gamer vs tela 15,6" embutida' },
+      ];
+
+      const size = 260;
+      const cx = size / 2;
+      const cy = size / 2;
+      const maxR = 88;
+      const levels = [25, 50, 75, 100];
+
+      const getPoint = (index, value) => {
+        const angle = (Math.PI * 2 * index) / axes.length - Math.PI / 2;
+        const r = (value / 100) * maxR;
+        return {
+          x: cx + r * Math.cos(angle),
+          y: cy + r * Math.sin(angle),
+        };
+      };
+
+      const nbPoints = nbScores.map((val, i) => getPoint(i, val));
+      const dtPoints = dtScores.map((val, i) => getPoint(i, val));
+
+      const toPolygon = (pts) => pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+
+      const toggleAxis = (i) => setHoveredAxis((cur) => (cur === i ? null : i));
+
+      return (
+        <div className="flex flex-col">
+          <div className="flex justify-center">
+            <svg
+              viewBox={`-62 4 ${size + 124} ${size - 8}`}
+              className="w-full max-w-[380px] h-auto overflow-visible"
+              role="img"
+              aria-label="Radar com cinco critérios comparando notebook e desktop; os valores estão na tabela abaixo."
+            >
+              {/* Anéis concêntricos */}
+              {levels.map((lvl) => {
+                const ringPts = axes.map((_, i) => getPoint(i, lvl));
+                return (
+                  <polygon
+                    key={lvl}
+                    points={toPolygon(ringPts)}
+                    fill="none"
+                    stroke="#D6D1C7"
+                    strokeWidth="1"
+                  />
+                );
+              })}
+
+              {/* Linhas radiais */}
+              {axes.map((axis, i) => {
+                const outer = getPoint(i, 100);
+                const labelPt = getPoint(i, 113);
+                const anchorX = labelPt.x < cx - 5 ? 'end' : labelPt.x > cx + 5 ? 'start' : 'middle';
+                const dy = i === 0 ? -6 : (i === 2 || i === 3) ? 8 : 0;
+                const isHovered = hoveredAxis === i;
+                return (
+                  <g
+                    key={axis.label}
+                    className="cursor-pointer"
+                    onMouseEnter={() => setHoveredAxis(i)}
+                    onMouseLeave={() => setHoveredAxis(null)}
+                    onClick={() => toggleAxis(i)}
+                  >
+                    <line
+                      x1={cx}
+                      y1={cy}
+                      x2={outer.x}
+                      y2={outer.y}
+                      stroke={isHovered ? '#57585A' : '#D6D1C7'}
+                      strokeWidth={isHovered ? '1.5' : '1'}
+                    />
+                    <text
+                      x={labelPt.x}
+                      y={labelPt.y + dy}
+                      textAnchor={anchorX}
+                      dominantBaseline="middle"
+                      style={{ fontSize: 11, fontWeight: isHovered ? 700 : 500, fontStretch: '88%' }}
+                      fill={isHovered ? '#1B1F24' : '#57585A'}
+                    >
+                      {axis.label}
+                    </text>
+                  </g>
+                );
+              })}
+
+              {/* Polígono Notebook */}
+              <polygon
+                points={toPolygon(nbPoints)}
+                fill="rgba(43, 85, 201, 0.14)"
+                stroke="#2B55C9"
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+
+              {/* Polígono Desktop */}
+              <polygon
+                points={toPolygon(dtPoints)}
+                fill="rgba(18, 120, 77, 0.14)"
+                stroke="#12784D"
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+
+              {/* Vértices interativos (anel de 2px na cor da superfície) */}
+              {nbPoints.map((p, i) => (
+                <circle
+                  key={`nb-${i}`}
+                  cx={p.x}
+                  cy={p.y}
+                  r={hoveredAxis === i ? 6 : 4.5}
+                  fill="#2B55C9"
+                  stroke="#F7F4EE"
+                  strokeWidth="2"
+                  className="cursor-pointer"
+                  onMouseEnter={() => setHoveredAxis(i)}
+                  onMouseLeave={() => setHoveredAxis(null)}
+                  onClick={() => toggleAxis(i)}
+                />
+              ))}
+              {dtPoints.map((p, i) => (
+                <circle
+                  key={`dt-${i}`}
+                  cx={p.x}
+                  cy={p.y}
+                  r={hoveredAxis === i ? 6 : 4.5}
+                  fill="#12784D"
+                  stroke="#F7F4EE"
+                  strokeWidth="2"
+                  className="cursor-pointer"
+                  onMouseEnter={() => setHoveredAxis(i)}
+                  onMouseLeave={() => setHoveredAxis(null)}
+                  onClick={() => toggleAxis(i)}
+                />
+              ))}
+            </svg>
+          </div>
+
+          {/* Tabela de valores: também serve de controle por toque/teclado */}
+          <div className="mt-4 border-t border-linha">
+            <div className="grid grid-cols-[1fr_auto_auto] gap-x-4 px-2 py-2 text-xs text-chumbo">
+              <span>Critério</span>
+              <span className="w-12 text-right">Note</span>
+              <span className="w-12 text-right">Desk</span>
+            </div>
+            {axes.map((axis, i) => {
+              const active = hoveredAxis === i;
+              return (
+                <button
+                  key={axis.label}
+                  onMouseEnter={() => setHoveredAxis(i)}
+                  onMouseLeave={() => setHoveredAxis(null)}
+                  onFocus={() => setHoveredAxis(i)}
+                  onBlur={() => setHoveredAxis(null)}
+                  onClick={() => toggleAxis(i)}
+                  aria-pressed={active}
+                  className={`w-full grid grid-cols-[1fr_auto_auto] gap-x-4 items-center px-2 py-2 text-left text-sm border-t border-linha/70 transition-colors ${
+                    active ? 'bg-aluminio/70' : 'hover:bg-aluminio/50'
+                  }`}
+                >
+                  <span className={active ? 'font-semibold text-grafite' : 'text-grafite'}>{axis.label}</span>
+                  <span className="w-12 text-right num font-semibold text-grafite flex items-center justify-end gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-cobalto" />{nbScores[i]}%
+                  </span>
+                  <span className="w-12 text-right num font-semibold text-grafite flex items-center justify-end gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-pcb" />{dtScores[i]}%
+                  </span>
+                </button>
+              );
+            })}
+            <p className="px-2 pt-3 text-[13px] leading-snug text-chumbo min-h-[44px]" aria-live="polite">
+              {hoveredAxis !== null
+                ? axes[hoveredAxis].desc
+                : 'Toque ou passe o mouse num critério para ver o que ele mede.'}
+            </p>
+          </div>
+        </div>
+      );
+    }
+
+    // --- GRÁFICO DE BARRAS HORIZONTAIS ---
+    function ComparisonBars({ nbData, dtData }) {
+      const metrics = [
+        {
+          label: 'Preço Total (menor = mais barato)',
+          nbValue: nbData.price,
+          dtValue: dtData.price,
+          nbDisplay: nbData.priceFormatted,
+          dtDisplay: dtData.priceFormatted,
+          max: 8500,
+          winner: 'nb',
+        },
+        {
+          label: 'Memória de Vídeo — VRAM (GB)',
+          nbValue: nbData.vramNum,
+          dtValue: dtData.vramNum,
+          nbDisplay: `${nbData.vramNum} GB`,
+          dtDisplay: `${dtData.vramNum} GB`,
+          max: 10,
+          winner: 'dt',
+        },
+        {
+          label: 'Overwatch 2 (1080p High — FPS estimado)',
+          nbValue: nbData.fps,
+          dtValue: dtData.fps,
+          nbDisplay: `${nbData.fps} FPS`,
+          dtDisplay: `${dtData.fps} FPS`,
+          max: 180,
+          winner: 'dt',
+        },
+        {
+          label: 'Nota de Custo-Benefício (0 a 10)',
+          nbValue: nbData.score,
+          dtValue: dtData.score,
+          nbDisplay: `${nbData.score.toFixed(1)} / 10`,
+          dtDisplay: `${dtData.score.toFixed(1)} / 10`,
+          max: 10,
+          winner: 'dt',
+        },
+      ];
+
+      const Bar = ({ name, pct, display, fill, isWinner }) => (
+        <div className="group grid grid-cols-[64px_1fr_92px] sm:grid-cols-[72px_1fr_104px] items-center gap-3" title={`${name}: ${display}`}>
+          <span className="text-[13px] text-chumbo">{name}</span>
+          <div className="h-3 bg-aluminio rounded-r-[4px]">
+            <div
+              className={`barra h-full rounded-r-[4px] ${fill} group-hover:brightness-110`}
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+          <span className={`num text-right text-sm ${isWinner ? 'font-bold text-grafite' : 'font-medium text-chumbo'}`}>
+            {display}
+          </span>
+        </div>
+      );
+
+      return (
+        <div className="divide-y divide-linha">
+          {metrics.map((m, idx) => {
+            const nbPct = Math.min(100, Math.round((m.nbValue / m.max) * 100));
+            const dtPct = Math.min(100, Math.round((m.dtValue / m.max) * 100));
+
+            return (
+              <div key={idx} className="py-4 first:pt-0 last:pb-0">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-3">
+                  <span className="text-[15px] font-semibold text-grafite">{m.label}</span>
+                  <span className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${m.winner === 'dt' ? 'text-pcb' : 'text-cobalto'}`}>
+                    <IconTrophy />
+                    {m.winner === 'dt' ? 'Desktop na frente' : 'Notebook gasta menos'}
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  <Bar name="Notebook" pct={nbPct} display={m.nbDisplay} fill="bg-cobalto" isWinner={m.winner === 'nb'} />
+                  <Bar name="Desktop" pct={dtPct} display={m.dtDisplay} fill="bg-pcb" isWinner={m.winner === 'dt'} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      );
+    }
+
+    // --- FICHA TÉCNICA LADO A LADO ---
+    function SpecSheet({ nb, dt }) {
+      const rows = [
+        { key: 'gpu', label: 'Placa de vídeo (GPU)' },
+        { key: 'vram', label: 'VRAM' },
+        { key: 'screen', label: 'Tela / monitor' },
+        { key: 'peripherals', label: 'Teclado & mouse' },
+        { key: 'thermals', label: 'Térmica & ruído' },
+        { key: 'upgrade', label: 'Capacidade de upgrade' },
+      ];
+
+      const Header = ({ type, data }) => {
+        const isDesktop = type === 'desktop';
+        return (
+          <div className={`p-4 sm:p-5 border-t-[3px] ${isDesktop ? 'border-t-pcb' : 'border-t-cobalto'} bg-creme`}>
+            <div className="flex items-start justify-between gap-2">
+              <span className={isDesktop ? 'text-pcb' : 'text-cobalto'}>
+                {isDesktop ? <DesktopGlyph className="w-6 h-6" /> : <NotebookGlyph className="w-6 h-6" />}
+              </span>
+              <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+                isDesktop ? 'bg-pcb text-white' : 'bg-cobalto-claro text-cobalto-escuro'
+              }`}>
+                {isDesktop ? 'Recomendado' : 'Portátil'}
+              </span>
+            </div>
+            <h3 className="semi-largo mt-3 text-[15px] sm:text-lg font-bold text-grafite leading-tight">{data.title}</h3>
+            <p className="text-xs sm:text-[13px] text-chumbo mt-1 leading-snug">{data.subtitle}</p>
+            <div className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <span className="largo num text-xl sm:text-[26px] font-extrabold tracking-tight text-grafite leading-none">
+                {data.priceFormatted}
+              </span>
+              {data.winners.price && (
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-grafite bg-etiqueta px-1.5 py-0.5 rounded-[4px]">
+                  Menor preço
+                </span>
+              )}
+            </div>
+          </div>
+        );
+      };
+
+      const Cell = ({ data, rowKey, isDesktop }) => {
+        const isWinner = data.winners[rowKey];
+        return (
+          <div className={`p-3 sm:px-5 sm:py-3.5 text-[13px] sm:text-sm leading-snug ${
+            isWinner ? (isDesktop ? 'bg-pcb-claro' : 'bg-cobalto-claro') : 'bg-creme'
+          }`}>
+            <div className={isWinner ? 'font-semibold text-grafite' : 'text-chumbo'}>{data[rowKey]}</div>
+            {isWinner && (
+              <div className={`mt-1.5 inline-flex items-center gap-1 text-xs font-semibold ${isDesktop ? 'text-pcb-escuro' : 'text-cobalto-escuro'}`}>
+                <IconCheck className="w-3.5 h-3.5" /> Vence
+              </div>
+            )}
+          </div>
+        );
+      };
+
+      return (
+        <section className="rounded-[14px] overflow-hidden border border-linha bg-linha" aria-labelledby="titulo-ficha">
+          <div className="grid grid-cols-2 md:grid-cols-[200px_1fr_1fr] gap-px">
+            <div className="hidden md:flex bg-creme p-5 flex-col justify-end">
+              <h2 id="titulo-ficha" className="semi-largo text-lg font-bold text-grafite">Ficha técnica</h2>
+              <p className="text-[13px] text-chumbo mt-1">O fundo colorido marca quem vence em cada linha.</p>
+            </div>
+            <h2 className="sr-only md:hidden">Ficha técnica</h2>
+            <Header type="notebook" data={nb} />
+            <Header type="desktop" data={dt} />
+
+            {rows.map((row) => (
+              <React.Fragment key={row.key}>
+                <div className="col-span-2 md:col-span-1 bg-aluminio md:bg-creme px-3 sm:px-5 pt-2.5 pb-1.5 md:py-3.5 text-xs md:text-sm font-medium text-chumbo md:text-grafite">
+                  {row.label}
+                </div>
+                <Cell data={nb} rowKey={row.key} isDesktop={false} />
+                <Cell data={dt} rowKey={row.key} isDesktop={true} />
+              </React.Fragment>
+            ))}
+          </div>
+        </section>
+      );
+    }
+
+    // --- APLICAÇÃO PRINCIPAL ---
+    function App() {
+      // Inicializa estado via parâmetros de URL para suportar links compartilháveis
+      const initialParams = useMemo(() => {
+        const params = new URLSearchParams(window.location.search);
+        const c = parseInt(params.get('cenario'), 10);
+        const m = params.get('modo');
+        return {
+          scenario: c === 2 ? 2 : 1,
+          subMode: m === 'peripherals' ? 'peripherals' : 'aio',
+        };
+      }, []);
+
+      const [scenarioId, setScenarioId] = useState(initialParams.scenario);
+      const [nbSubMode, setNbSubMode] = useState(initialParams.subMode);
+      const [copied, setCopied] = useState(false);
+      const [shared, setShared] = useState(null); // null | 'copiado' | 'enviado'
+      const [manualCopy, setManualCopy] = useState(null); // { kind, text }
+      const useNativeShare = useMemo(() => prefersNativeShare(), []);
+
+      // Sincroniza URL silenciosamente ao alternar cenário/modo
+      useEffect(() => {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('cenario', String(scenarioId));
+          if (scenarioId === 1) {
+            url.searchParams.set('modo', nbSubMode);
+          } else {
+            url.searchParams.delete('modo');
+          }
+          window.history.replaceState({}, '', url.toString());
+        } catch (e) {
+          // Ignora em ambientes sandboxed sem history API
+        }
+      }, [scenarioId, nbSubMode]);
+
+      const currentScenario = SCENARIOS[scenarioId];
+      const currentNb = scenarioId === 1
+        ? currentScenario.notebookOptions[nbSubMode]
+        : currentScenario.notebookOptions.default;
+      const currentDt = currentScenario.desktop;
+      const diffLabel = getDiffLabel(scenarioId, nbSubMode);
+
+      const verdictText =
+        'Desktop vence no custo-benefício real. Notebook só se portabilidade for essencial — e o tablet já cobre a universidade.';
+
+      const handleCopySummary = async () => {
+        const shareUrl = buildShareUrl(scenarioId, nbSubMode);
+        const fullSummary = [
+          'Desktop vs Notebook — Comparativo de Custo-Benefício (DDR4 — comparação justa)',
+          `• ${currentScenario.label}:`,
+          `  - ${currentNb.title}: ${currentNb.priceFormatted} (${currentNb.gpu}, ${currentNb.vram}, ~${currentNb.fps} FPS OW2)`,
+          `  - ${currentDt.title}: ${currentDt.priceFormatted} (${currentDt.gpu}, ${currentDt.vram}, ~${currentDt.fps} FPS OW2)`,
+          `• Veredito: ${verdictText}`,
+          `• Ver online: ${shareUrl}`,
+        ].join('\n');
+
+        setManualCopy(null);
+        if (await copyText(fullSummary)) {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2600);
+        } else {
+          setManualCopy({ kind: 'summary', text: fullSummary });
+        }
+      };
+
+      const handleShareLink = async () => {
+        const shareUrl = buildShareUrl(scenarioId, nbSubMode);
+        setManualCopy(null);
+
+        // No celular, abre a folha de compartilhamento do sistema (WhatsApp, Instagram etc.)
+        if (useNativeShare) {
+          try {
+            await navigator.share({
+              title: 'Desktop ou notebook?',
+              text: `${currentNb.callout.title}. Veja o comparativo:`,
+              url: shareUrl,
+            });
+            setShared('enviado');
+            setTimeout(() => setShared(null), 2600);
+            return;
+          } catch (e) {
+            if (e && e.name === 'AbortError') return; // a pessoa fechou a folha de compartilhamento
+          }
+        }
+
+        if (await copyText(shareUrl)) {
+          setShared('copiado');
+          setTimeout(() => setShared(null), 2600);
+        } else {
+          setManualCopy({ kind: 'link', text: shareUrl });
+        }
+      };
+
+      const scenarioBtn = (id, name, range) => (
+        <button
+          onClick={() => setScenarioId(id)}
+          aria-pressed={scenarioId === id}
+          className={`flex-1 text-left px-4 py-3 rounded-[9px] transition-colors ${
+            scenarioId === id
+              ? 'bg-grafite text-creme'
+              : 'text-grafite hover:bg-creme'
+          }`}
+        >
+          <span className="block text-[15px] font-bold">{name}</span>
+          <span className={`block num text-[13px] mt-0.5 ${scenarioId === id ? 'text-creme/75' : 'text-chumbo'}`}>{range}</span>
+        </button>
+      );
+
+      const subBtn = (id, name) => (
+        <button
+          onClick={() => setNbSubMode(id)}
+          aria-pressed={nbSubMode === id}
+          className={`px-3 py-2 rounded-[7px] text-[13px] font-semibold transition-colors ${
+            nbSubMode === id
+              ? 'bg-cobalto text-white'
+              : 'bg-creme text-grafite border border-linha hover:border-cobalto/50'
+          }`}
+        >
+          {name}
+        </button>
+      );
+
+      return (
+        <div className="min-h-screen text-grafite pb-20">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-14 space-y-10 sm:space-y-14">
+
+            {/* 1. HERÓI: pergunta, contexto e régua de preço */}
+            <header className="grid lg:grid-cols-12 gap-x-10 gap-y-8 items-start">
+              <div className="lg:col-span-5 space-y-5">
+                <h1 className="largo text-[2.6rem] leading-[0.98] sm:text-6xl font-black tracking-[-0.03em] text-grafite">
+                  Desktop ou notebook?
+                </h1>
+                <p className="text-base sm:text-[17px] leading-relaxed text-chumbo max-w-[34rem]">
+                  Quanto cada real compra de desempenho, conforto e vida útil, com memória DDR4 dos dois lados para a comparação ser justa.
+                </p>
+                <dl className="text-sm leading-relaxed grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 max-w-[34rem]">
+                  <dt className="text-chumbo">Estudo</dt>
+                  <dd className="text-grafite">RI, Economia e Python</dd>
+                  <dt className="text-chumbo">Jogos</dt>
+                  <dd className="text-grafite">Overwatch 2, R6, Street Fighter 6 e GG Strive</dd>
+                  <dt className="text-chumbo">Mobilidade</dt>
+                  <dd className="text-grafite">O tablet já cobre a universidade, então portabilidade aqui é redundante</dd>
+                </dl>
+              </div>
+
+              <div className="lg:col-span-7 bg-creme border border-linha rounded-[14px] p-5 sm:p-7">
+                {/* 2. TOGGLE DE CENÁRIO */}
+                <div className="flex flex-col sm:flex-row gap-1 bg-aluminio p-1 rounded-[12px]" role="group" aria-label="Escolha o cenário">
+                  {scenarioBtn(1, 'Mais barato', 'R$ 5.611 a R$ 7.250')}
+                  {scenarioBtn(2, 'Mesmo orçamento', 'Teto de ~R$ 7.750')}
+                </div>
+
+                {/* Sub-toggle exclusivo do Cenário 1 */}
+                {currentScenario.hasSubToggle && (
+                  <div className="troca mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Notebook comparado">
+                    <span className="w-full text-[13px] text-chumbo">Comparar o desktop com:</span>
+                    {subBtn('aio', 'Notebook sozinho (R$ 5.611)')}
+                    {subBtn('peripherals', 'Notebook + periféricos (R$ 6.661)')}
+                  </div>
+                )}
+
+                <div className="mt-6 sm:mt-8">
+                  <PriceRuler nb={currentNb} dt={currentDt} />
+                </div>
+
+                {/* Leitura do cenário */}
+                <div key={`${scenarioId}-${nbSubMode}-callout`} className="troca mt-2 pt-5 border-t border-linha flex flex-col sm:flex-row sm:items-start gap-4">
+                  <div className="shrink-0 self-start inline-flex flex-col bg-etiqueta text-grafite rounded-[6px] px-3 py-2">
+                    <span className="text-xs font-medium">Diferença</span>
+                    <span className="largo num text-base font-extrabold leading-tight">{diffLabel}</span>
+                  </div>
+                  <div>
+                    <p className="text-[15px] font-bold text-grafite leading-snug">{currentNb.callout.title}</p>
+                    <p className="text-sm text-chumbo mt-1 leading-relaxed max-w-[60ch]">{currentNb.callout.text}</p>
+                  </div>
+                </div>
+              </div>
+            </header>
+
+            {/* 3. FICHA TÉCNICA */}
+            <div key={`${scenarioId}-${nbSubMode}-cards`} className="troca">
+              <SpecSheet nb={currentNb} dt={currentDt} />
+            </div>
+
+            {/* ELEMENTO 3D INTERATIVO */}
+            <Hardware3DShowcase scenarioId={scenarioId} nbSubMode={nbSubMode} />
+
+            {/* 4. GRÁFICOS COMPARATIVOS */}
+            <section className="grid grid-cols-1 lg:grid-cols-12 gap-6" aria-label="Gráficos comparativos">
+              <div className="lg:col-span-7 bg-creme border border-linha rounded-[14px] p-5 sm:p-7">
+                <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <h2 className="semi-largo text-lg font-bold text-grafite">Números lado a lado</h2>
+                    <p className="text-sm text-chumbo mt-0.5">Preço, memória de vídeo, FPS e nota de custo-benefício</p>
+                  </div>
+                  <div className="flex items-center gap-4 text-[13px] text-grafite" aria-hidden="true">
+                    <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-[3px] bg-cobalto" /> Notebook</span>
+                    <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-[3px] bg-pcb" /> Desktop</span>
+                  </div>
+                </div>
+                <ComparisonBars nbData={currentNb} dtData={currentDt} />
+              </div>
+
+              <div className="lg:col-span-5 bg-creme border border-linha rounded-[14px] p-5 sm:p-7">
+                <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <h2 className="semi-largo text-lg font-bold text-grafite">Perfil geral</h2>
+                    <p className="text-sm text-chumbo mt-0.5">Potência, vida útil e conforto em cinco critérios</p>
+                  </div>
+                  <div className="flex items-center gap-4 text-[13px] text-grafite" aria-hidden="true">
+                    <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-cobalto" /> Note</span>
+                    <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-pcb" /> Desk</span>
+                  </div>
+                </div>
+                <RadarComparisonChart nbScores={currentNb.radar} dtScores={currentDt.radar} />
+              </div>
+            </section>
+
+            {/* 5 & 6. SEÇÕES QUALITATIVAS */}
+            <section className="grid grid-cols-1 md:grid-cols-12 gap-x-10 gap-y-10">
+              <div className="md:col-span-7">
+                <h2 className="semi-largo text-xl sm:text-2xl font-bold text-grafite">O que o desktop entrega a mais</h2>
+                <p className="text-sm text-chumbo mt-1">Vantagens práticas no dia a dia de jogos e código</p>
+
+                <ul className="mt-6 space-y-5">
+                  {[
+                    {
+                      t: 'GPU RTX 5060 8 GB sem corte de energia',
+                      d: 'Entrega ~160 FPS estáveis no Overwatch 2 (vs ~120 FPS da RTX 4050 6 GB) e folga extra de VRAM para texturas e projetos futuros.',
+                    },
+                    {
+                      t: 'Ergonomia real para programar em Python e jogar',
+                      d: 'Monitor 24" 165Hz (ou 27" 2K no Cenário 2) na altura dos olhos + teclado mecânico dedicado e mouse gamer preciso para SF6, GG Strive e R6.',
+                    },
+                    {
+                      t: 'Zero thermal throttling e menor desgaste',
+                      d: 'Gabinete ventilado mantém clock máximo durante horas de treino ou scripts sem superaquecer bateria nem componentes soldados.',
+                    },
+                    {
+                      t: 'Upgrade peça por peça sem trocar a máquina toda',
+                      d: 'Daqui a 2 ou 3 anos você pode trocar só a placa de vídeo ou o processador mantendo gabinete, fonte, SSD e periféricos.',
+                    },
+                  ].map((item) => (
+                    <li key={item.t} className="flex items-start gap-3.5">
+                      <span className="mt-0.5 w-6 h-6 rounded-full bg-pcb text-white flex items-center justify-center shrink-0">
+                        <IconCheck className="w-3.5 h-3.5" />
+                      </span>
+                      <div>
+                        <strong className="block text-[15px] font-semibold text-grafite">{item.t}</strong>
+                        <span className="block text-sm text-chumbo mt-1 leading-relaxed max-w-[62ch]">{item.d}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="md:col-span-5 md:border-l md:border-linha md:pl-10">
+                <h2 className="semi-largo text-xl sm:text-2xl font-bold text-grafite">Quando o notebook faz sentido</h2>
+                <p className="text-sm text-chumbo mt-1">Os dois únicos cenários onde ele ganha</p>
+
+                <ul className="mt-6 space-y-5">
+                  <li className="pl-4 border-l-[3px] border-cobalto">
+                    <strong className="block text-[15px] font-semibold text-grafite">Portabilidade obrigatória diária</strong>
+                    <span className="block text-sm text-chumbo mt-1 leading-relaxed">
+                      Se você precisasse levar processamento pesado na mochila todos os dias para a faculdade ou trabalho — algo que no seu caso já está resolvido pelo tablet.
+                    </span>
+                  </li>
+                  <li className="pl-4 border-l-[3px] border-cobalto">
+                    <strong className="block text-[15px] font-semibold text-grafite">Solução All-in-One compacta</strong>
+                    <span className="block text-sm text-chumbo mt-1 leading-relaxed">
+                      Se não houvesse espaço físico para uma mesa fixa ou se você quisesse gastar o mínimo absoluto (R$ 5.611) sem comprar monitor nem periféricos.
+                    </span>
+                  </li>
+                </ul>
+
+                <p className="mt-6 p-4 rounded-[10px] bg-cobalto-claro text-sm leading-relaxed text-cobalto-escuro">
+                  <strong className="font-semibold">Resumo prático:</strong> como o tablet já atende a mobilidade na universidade, pagar pelo formato portátil de um notebook gamer apenas reduz desempenho e conforto em casa.
+                </p>
+              </div>
+            </section>
+
+            {/* 7. VEREDITO + AÇÕES */}
+            <footer className="bg-concreto-escuro text-creme rounded-[16px] p-6 sm:p-10">
+              <div className="flex items-center gap-2 text-etiqueta text-sm font-semibold">
+                <IconTrophy className="w-4 h-4" /> Veredito final
+              </div>
+              <p className="largo mt-3 text-2xl sm:text-[2.1rem] font-extrabold leading-[1.12] tracking-[-0.015em] max-w-[30ch]">
+                “{verdictText}”
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <button
+                  onClick={handleCopySummary}
+                  className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[10px] text-sm font-bold transition-colors focus-visible:outline-etiqueta ${
+                    copied ? 'bg-pcb text-white' : 'bg-etiqueta text-grafite hover:bg-[#F7D15A]'
+                  }`}
+                  style={{ outlineColor: '#F4C430' }}
+                >
+                  {copied ? <IconCheck /> : <IconCopy />}
+                  <span aria-live="polite">{copied ? 'Resumo copiado' : 'Copiar resumo'}</span>
+                </button>
+
+                <button
+                  onClick={handleShareLink}
+                  className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[10px] text-sm font-bold border transition-colors ${
+                    shared
+                      ? 'border-creme bg-creme/10 text-creme'
+                      : 'border-creme/30 text-creme hover:border-creme/70'
+                  }`}
+                  style={{ outlineColor: '#F4C430' }}
+                >
+                  {shared ? <IconCheck /> : <IconShare />}
+                  <span aria-live="polite">
+                    {shared === 'copiado'
+                      ? 'Link copiado'
+                      : shared === 'enviado'
+                        ? 'Link compartilhado'
+                        : useNativeShare
+                          ? 'Compartilhar este cenário'
+                          : 'Copiar link deste cenário'}
+                  </span>
+                </button>
+              </div>
+
+              {manualCopy && (
+                <ManualCopyPanel
+                  kind={manualCopy.kind}
+                  text={manualCopy.text}
+                  onClose={() => setManualCopy(null)}
+                />
+              )}
+            </footer>
+
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
